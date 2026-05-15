@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto OLA y SLA</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <style>
+        /* ============================================================
+           ESTILOS EJECUTIVOS PARA LA HOJA BLANCA (PREVISUALIZACIÓN Y PDF)
+           ============================================================ */
+        .pdf-page {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #1e293b;
+            line-height: 1.6;
+            background-color: #ffffff;
+            padding: 40px;
+        }
+        /* Encabezado SLA - Azul Oscuro */
+        .pdf-header.sla {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 30px;
+            margin: -40px -40px 25px -40px;
+            border-bottom: 4px solid #3b82f6;
+        }
+        /* Encabezado OLA - Verde Esmeralda */
+        .pdf-header.ola { 
+            background-color: #064e3b; 
+            color: #ffffff;
+            padding: 30px;
+            margin: -40px -40px 25px -40px;
+            border-bottom: 4px solid #10b981;
+        }
+        .pdf-meta {
+            background-color: #f8fafc;
+            border-left: 4px solid #64748b;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 0 8px 8px 0;
+        }
+        .pdf-meta table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .pdf-meta td {
+            padding: 6px 0;
+            font-size: 9.5pt;
+        }
+        .pdf-meta td.label {
+            font-weight: bold;
+            color: #334155;
+            width: 25%;
+        }
+        h2.pdf-section-title {
+            font-size: 12pt;
+            color: #0f172a;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 6px;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .pdf-table th {
+            background-color: #334155;
+            color: white;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 9.5pt;
+            font-weight: 600;
+        }
+        .pdf-table td {
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            font-size: 9.5pt;
+        }
+        .pdf-table tr:nth-child(even) { background-color: #f8fafc; }
+        .pdf-line { border-top: 1px solid #94a3b8; width: 80%; margin: 45px auto 5px auto; }
+
+        /* ============================================================
+           REGLAS DE IMPRESIÓN FORZADA (CONTROL IMPRESORA NATIVA)
+           ============================================================ */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #contenedorPapelPDF, #contenedorPapelPDF * {
+                visibility: visible;
+            }
+            #contenedorPapelPDF {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                padding: 0;
+            }
+            body {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                background-color: #ffffff;
+            }
+            @page {
+                size: A4;
+                margin: 15mm 12mm;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen font-sans text-slate-100 selection:bg-blue-500 selection:text-white">
+
+    <div class="container mx-auto px-4 py-10 max-w-3xl">
+        
+        <header class="text-center mb-8 bg-slate-800 p-8 rounded-2xl shadow-xl border border-slate-700/50">
+            <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 to-emerald-400 bg-clip-text text-transparent">Proyecto OLA y SLA</h1>
+            <p class="text-slate-400 text-sm mt-2 font-medium">Software de Configuración Estructurada y Modelado de Acuerdos Técnicos</p>
+        </header>
+
+        <div class="bg-slate-800 p-6 rounded-2xl shadow-lg border border-slate-700/40 mb-6">
+            <h2 class="text-base font-semibold text-slate-200 mb-4 flex items-center gap-2">
+                <span class="bg-blue-500/20 text-blue-400 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                Menú de Selección: Elige el formato a estructurar
+            </h2>
+            <div class="grid grid-cols-2 gap-4">
+                <button type="button" id="optSLA" onclick="seleccionarFormato('SLA')" class="p-5 rounded-xl border-2 border-blue-500 bg-blue-950/40 text-left transition-all cursor-pointer shadow-inner">
+                    <span class="block font-bold text-blue-400 text-lg">Formato SLA</span>
+                    <span class="block text-xs text-slate-400 mt-1.5">Acuerdo comercial y de servicio con Entidades o Clientes Externos.</span>
+                </button>
+                <button type="button" id="optOLA" onclick="seleccionarFormato('OLA')" class="p-5 rounded-xl border-2 border-slate-700 bg-slate-800/60 text-left transition-all cursor-pointer hover:border-slate-600">
+                    <span class="block font-bold text-slate-300 text-lg">Formato OLA</span>
+                    <span class="block text-xs text-slate-400 mt-1.5">Acuerdo operativo de tramo interno entre Departamentos de TI.</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-slate-800 p-6 rounded-2xl shadow-lg border border-slate-700/40">
+            <h2 class="text-base font-semibold text-slate-200 mb-5 flex items-center gap-2">
+                <span class="bg-blue-500/20 text-blue-400 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                Estructura del Formato Seleccionado
+            </h2>
+
+            <form id="formAcuerdo" onsubmit="abrirModalPrevisualizacion(event)" class="space-y-5">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Código Único del Documento:</label>
+                        <input type="text" id="inpCodigo" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all">
+                    </div>
+                    <div id="contenedorVariable">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">1. Objetivo del Acuerdo:</label>
+                    <textarea id="inpObjetivo" rows="3" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all" placeholder="Determinar la meta del acuerdo..."></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">2. Alcance y Cobertura:</label>
+                    <textarea id="inpAlcance" rows="3" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all" placeholder="Definir los límites y áreas involucradas..."></textarea>
+                </div>
+
+                <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl">
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-4 text-center" id="lblTablaTitulo">3. Matriz de Niveles Operativos</label>
+                    
+                    <div class="grid grid-cols-3 gap-2 mb-2 text-center font-bold text-xs text-slate-400">
+                        <div id="th1">Columna 1</div>
+                        <div id="th2">Columna 2</div>
+                        <div id="th3">Columna 3</div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 mb-2">
+                        <input type="text" id="r1_c1" required class="px-2 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded text-slate-200">
+                        <input type="text" id="r1_c2" required class="px-2 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded text-slate-200">
+                        <input type="text" id="r1_c3" required class="px-2 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded text-slate-200">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mb-2">
+                        <input type="text" id="r2_c1" required class="px-2 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded text-slate-200">
+                        <input type="text" id="r2_c2" required class="px-2 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded text-slate-200">
+                        <input type="text" id="r2_c3" required class="px-2 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded text-slate-200">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" id="r3_c1" required class="px-2 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded text-slate-200">
+                        <input type="text" id="r3_c2" required class="px-2 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded text-slate-200">
+                        <input type="text" id="r3_c3" required class="px-2 py-1.5 text-sm bg-slate-900 border border-slate-700 rounded text-slate-200">
+                    </div>
+                </div>
+
+                <div>
+                    <label id="lblClausula" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">4. Cláusulas de Control:</label>
+                    <textarea id="inpClausula" rows="3" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all"></textarea>
+                </div>
+
+                <div class="p-4 bg-slate-900/40 border border-slate-700/40 rounded-xl grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Nombre del Emisor (Quien genera):</label>
+                        <input type="text" id="inpFirmaEmisor" required placeholder="Ej. Ing. Juan Pérez" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-200 focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Responsable de Validación (Quien autoriza):</label>
+                        <input type="text" id="inpFirmaValidador" required placeholder="Ej. Lic. Carlos Mendoza" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-200 focus:border-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-semibold py-3 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-sm tracking-wide">
+                        Compilar y Previsualizar Plantilla
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalPrevisualizacion" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden justify-center items-center z-50 p-4">
+        <div class="bg-white w-full max-w-4xl h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-900">
+            
+            <div class="bg-slate-950 text-white px-6 py-4 flex justify-between items-center shrink-0">
+                <div>
+                    <h3 class="font-bold text-lg tracking-tight">Validación Formal del Acuerdo</h3>
+                    <p class="text-xs text-slate-400">Verifique la maquetación y la tabla de contingencia antes de la salida a PDF.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="descargarPDFNativo()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider py-2.5 px-4 rounded-lg shadow transition-all flex items-center gap-1.5 cursor-pointer">
+                        Guardar como PDF Oficial
+                    </button>
+                    <button onclick="cerrarModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold uppercase tracking-wider py-2.5 px-3 rounded-lg transition-all cursor-pointer">
+                        Modificar
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 bg-slate-300 overflow-y-auto flex-1 flex justify-center">
+                <div id="contenedorPapelPDF" class="bg-white w-[790px] shadow-2xl min-h-[1000px] text-slate-800 rounded-xs">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tipoActivo = "SLA";
+
+        const plantillaBase = {
+            SLA: {
+                codigo: "SLA-2026",
+                variableLabel: "Entidad / Cliente Externo Receptor:",
+                variableVal: "Fuerza Comercial Corporativa Internacional",
+                objetivo: "Garantizar el aprovisionamiento y soporte de hardware premium para los canales comerciales externos de la organización, delimitando los tiempos críticos de sustitución física.",
+                alcance: "Este Acuerdo de Nivel de Servicio opera de manera obligatoria para todos los socios de negocio y distribuidores autorizados en la región.",
+                th1: "Severidad del Evento", th2: "Tga. Respuesta", th3: "Tga. Solución Completa",
+                r1: ["Crítica / Interrupción", "45 Minutos", "3 Horas Máximo"],
+                r2: ["Degradación Moderada", "3 Horas", "12 Horas Laborables"],
+                r3: ["Consulta Técnica", "8 Horas", "24 Horas Estándar"],
+                lblClausula: "4. Esquema de Penalizaciones Comerciales:",
+                clausula: "Cada hora de retraso acumulada en incidencias de criticidad alta generará un descuento resarcitorio del 3% directo sobre el costo fijo operativo del mes corriente.",
+                emisor: "Ing. de Enlace Corporativo",
+                validador: "Director de Garantía y Calidad"
+            },
+            OLA: {
+                codigo: "OLA-2026",
+                variableLabel: "Área Operativa Interna Responsable:",
+                variableVal: "Célula Especializada en Reparaciones y Laboratorio",
+                objetivo: "Regular de forma interna la coordinación, aprovisionamiento de refacciones y el diagnóstico de micro-componentes para asegurar el tramo de control operativo.",
+                alcance: "Suscrito y vinculante de forma obligatoria para los técnicos especialistas, almacenistas e ingenieros de soporte técnico internos.",
+                th1: "Etapa de Taller Interno", th2: "Ventanilla Límite", th3: "Rol Técnico a Cargo",
+                r1: ["Apertura y Diagnóstico", "20 Minutos", "Mesa de Control Interno"],
+                r2: ["Intervención de Hardware", "45 Minutos", "Especialista en Micro-Soldadura"],
+                r3: ["Aseguramiento de Calidad", "15 Minutos", "Supervisor Operativo"],
+                lblClausula: "4. Protocolo Estricto de Escalación Operativa:",
+                clausula: "Si una orden de laboratorio supera la ventana de 45 minutos sin cambios de estado en bitácora, el sistema disparará un alertamiento automático a la Gerencia de TI.",
+                emisor: "Coordinador de Taller",
+                validador: "Jefe de Infraestructura y Soporte"
+            }
+        };
+
+        function seleccionarFormato(tipo) {
+            tipoActivo = tipo;
+            const btnSLA = document.getElementById("optSLA");
+            const btnOLA = document.getElementById("optOLA");
+
+            if (tipo === "SLA") {
+                btnSLA.className = "p-5 rounded-xl border-2 border-blue-500 bg-blue-950/40 text-left transition-all cursor-pointer shadow-inner";
+                btnOLA.className = "p-5 rounded-xl border-2 border-slate-700 bg-slate-800/60 text-left transition-all cursor-pointer hover:border-slate-600";
+            } else {
+                btnOLA.className = "p-5 rounded-xl border-2 border-emerald-500 bg-emerald-950/40 text-left transition-all cursor-pointer shadow-inner";
+                btnSLA.className = "p-5 rounded-xl border-2 border-slate-700 bg-slate-800/60 text-left transition-all cursor-pointer hover:border-slate-600";
+            }
+            cargarCamposEstructura();
+        }
+
+        function cargarCamposEstructura() {
+            const data = plantillaBase[tipoActivo];
+            document.getElementById("inpCodigo").value = data.codigo;
+            document.getElementById("inpObjetivo").value = data.objetivo;
+            document.getElementById("inpAlcance").value = data.alcance;
+            document.getElementById("inpClausula").value = data.clausula;
+            document.getElementById("lblClausula").innerText = data.lblClausula;
+            
+            // CORREGIDO: Se quitaron por completo los textos (SLA - Isla) y (OLA - Hola) de aquí
+            document.getElementById("lblTablaTitulo").innerText = tipoActivo === "SLA" ? "3. Matriz de Tiempos y Tolerancias (SLA)" : "3. Compromisos de Respuesta Operacional (OLA)";
+
+            document.getElementById("th1").innerText = data.th1;
+            document.getElementById("th2").innerText = data.th2;
+            document.getElementById("th3").innerText = data.th3;
+
+            document.getElementById("r1_c1").value = data.r1[0]; document.getElementById("r1_c2").value = data.r1[1]; document.getElementById("r1_c3").value = data.r1[2];
+            document.getElementById("r2_c1").value = data.r2[0]; document.getElementById("r2_c2").value = data.r2[1]; document.getElementById("r2_c3").value = data.r2[2];
+            document.getElementById("r3_c1").value = data.r3[0]; document.getElementById("r3_c2").value = data.r3[1]; document.getElementById("r3_c3").value = data.r3[2];
+
+            document.getElementById("inpFirmaEmisor").value = data.emisor;
+            document.getElementById("inpFirmaValidador").value = data.validador;
+
+            const contenedorVar = document.getElementById("contenedorVariable");
+            contenedorVar.innerHTML = `
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">${data.variableLabel}</label>
+                <input type="text" id="inpVariable" value="${data.variableVal}" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-sm text-slate-200 focus:border-blue-500 outline-none transition-all">
+            `;
+        }
+
+        function abrirModalPrevisualizacion(event) {
+            event.preventDefault();
+
+            const codigo = document.getElementById("inpCodigo").value;
+            const variableTexto = document.getElementById("inpVariable").value;
+            const objetivo = document.getElementById("inpObjetivo").value;
+            const alcance = document.getElementById("inpAlcance").value;
+            const clausula = document.getElementById("inpClausula").value;
+            
+            const nombreEmisor = document.getElementById("inpFirmaEmisor").value;
+            const nombreValidador = document.getElementById("inpFirmaValidador").value;
+
+            const t1 = document.getElementById("th1").innerText;
+            const t2 = document.getElementById("th2").innerText;
+            const t3 = document.getElementById("th3").innerText;
+
+            const r1 = [document.getElementById("r1_c1").value, document.getElementById("r1_c2").value, document.getElementById("r1_c3").value];
+            const r2 = [document.getElementById("r2_c1").value, document.getElementById("r2_c2").value, document.getElementById("r2_c3").value];
+            const r3 = [document.getElementById("r3_c1").value, document.getElementById("r3_c2").value, document.getElementById("r3_c3").value];
+
+            const esSLA = tipoActivo === "SLA";
+            const tituloDocumento = esSLA ? "Acuerdo de Nivel de Servicio (SLA)" : "Acuerdo de Nivel Operacional (OLA)";
+            const subtitulo = esSLA ? "Marco Regulador de Servicios Tecnológicos Externos" : "Procedimiento Operativo Interdepartamental de Soporte";
+            const etiquetaMeta = esSLA ? "Titular del Servicio:" : "Área Responsable:";
+            const tituloSeccion4 = esSLA ? "4. Penalizaciones por Incumplimiento Contractual" : "4. Protocolo de Escalación y Contingencia Interna";
+
+            const htmlEstructuraPlantilla = `
+                <div class="pdf-page">
+                    <div class="pdf-header ${esSLA ? 'sla' : 'ola'}">
+                        <h1 style="margin:0; font-size:18pt; font-weight:bold; tracking: -0.5px;">${tituloDocumento}</h1>
+                        <p style="margin:6px 0 0 0; font-size:9pt; opacity:0.85; text-transform:uppercase; letter-spacing:1px;">${subtitulo}</p>
+                    </div>
+
+                    <div class="pdf-meta">
+                        <table>
+                            <tr>
+                                <td class="label">Código de Control:</td>
+                                <td>\u200E${codigo}</td>
+                                <td class="label">Fecha Publicación:</td>
+                                <td>${new Date().toLocaleDateString('es-MX', {day: 'numeric', month: 'long', year: 'numeric'})}</td>
+                            </tr>
+                            <tr>
+                                <td class="label">${etiquetaMeta}</td>
+                                <td>${variableTexto}</td>
+                                <td class="label">Estatus Documental:</td>
+                                <td>Aprobado / Certificado</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <h2 class="pdf-section-title">1. Objetivo del Acuerdo</h2>
+                    <p style="text-align:justify; font-size:10pt; color:#334155;">${objetivo}</p>
+
+                    <h2 class="pdf-section-title">2. Alcance y Cobertura Colectiva</h2>
+                    <p style="text-align:justify; font-size:10pt; color:#334155;">${alcance}</p>
+
+                    <h2 class="pdf-section-title">3. Matriz de Niveles Operativos y Tolerancias Técnicas</h2>
+                    <table class="pdf-table">
+                        <thead>
+                            <tr><th>${t1}</th><th>${t2}</th><th>${t3}</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>${r1[0]}</strong></td><td>${r1[1]}</td><td>${r1[2]}</td></tr>
+                            <tr><td><strong>${r2[0]}</strong></td><td>${r2[1]}</td><td>${r2[2]}</td></tr>
+                            <tr><td><strong>${r3[0]}</strong></td><td>${r3[1]}</td><td>${r3[2]}</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h2 class="pdf-section-title">${tituloSeccion4}</h2>
+                    <p style="text-align:justify; font-size:10pt; color:#334155;">${clausula}</p>
+
+                    <div style="margin-top:60px;">
+                        <table style="width:100%; border-collapse:collapse;">
+                            <tr>
+                                <td style="width:50%; text-align:center; vertical-align: bottom;">
+                                    <div class="pdf-line"></div>
+                                    <strong style="font-size:10pt; color:#0f172a;">${nombreEmisor}</strong><br>
+                                    <span style="font-size:8pt; color:#64748b; font-weight:500;">Autoridad de Emisión Tecnológica</span>
+                                </td>
+                                <td style="width:50%; text-align:center; vertical-align: bottom;">
+                                    <div class="pdf-line"></div>
+                                    <strong style="font-size:10pt; color:#0f172a;">${nombreValidador}</strong><br>
+                                    <span style="font-size:8pt; color:#64748b; font-weight:500;">Responsable de Validación Operativa</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("contenedorPapelPDF").innerHTML = htmlEstructuraPlantilla;
+            const modal = document.getElementById("modalPrevisualizacion");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function cerrarModal() {
+            const modal = document.getElementById("modalPrevisualizacion");
+            modal.classList.remove("flex");
+            modal.classList.add("hidden");
+        }
+
+        function descargarPDFNativo() {
+            window.print();
+        }
+
+        window.onload = function() {
+            seleccionarFormato('SLA');
+        };
+    </script>
+</body>
+</html>
